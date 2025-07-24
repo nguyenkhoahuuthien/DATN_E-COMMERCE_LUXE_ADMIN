@@ -10,23 +10,39 @@ const AdminAuthGuard = ({ children }: { children: React.ReactNode }) => {
   const [showPopup, setShowPopup] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
-  // Safely access Redux state với error handling
+  // Access Redux state with proper error handling
   const authState = useSelector((state: RootState) => {
     try {
-      return state?.auth?.login || { currentUser: null, isLoading: false };
+      console.log('Full auth state:', state?.auth); // Debug log
+      
+      // Đảm bảo structure đúng: state.auth.login
+      if (state?.auth?.login) {
+        return state.auth.login;
+      }
+      
+      // Fallback nếu không có login state
+      return { 
+        currentUser: null, 
+        isLoading: false,
+        error: null 
+      };
     } catch (err) {
       console.error('Error accessing auth state:', err);
-      return { currentUser: null, isLoading: false };
+      return { 
+        currentUser: null, 
+        isLoading: false,
+        error: null 
+      };
     }
   });
 
   const { currentUser, isLoading: authLoading } = authState;
 
   useEffect(() => {
-    // Đợi Redux rehydrate xong - giảm thời gian chờ
+    // Đợi Redux rehydrate xong
     const timer = setTimeout(() => {
       setIsLoading(false);
-    }, 1500); // Giảm xuống 1.5s
+    }, 1500);
 
     return () => clearTimeout(timer);
   }, []);
@@ -34,12 +50,14 @@ const AdminAuthGuard = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     if (!isLoading && !authLoading) {
       try {
+        console.log('Current user:', currentUser); // Debug log
+        
         // Kiểm tra xem user có phải admin không
         const isAdmin = currentUser && currentUser.vai_tro === "admin";
         setShowPopup(!isAdmin);
       } catch (err) {
         console.error('Error checking admin status:', err);
-        setShowPopup(true); // Mặc định hiển thị popup nếu có lỗi
+        setShowPopup(true);
       }
     }
   }, [currentUser, isLoading, authLoading]);

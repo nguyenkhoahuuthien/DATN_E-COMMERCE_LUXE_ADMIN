@@ -58,7 +58,7 @@ class ErrorBoundary extends React.Component<
               Đã xảy ra lỗi
             </h2>
             <p className="text-red-600">Vui lòng tải lại trang</p>
-            <button 
+            <button
               onClick={() => window.location.reload()}
               className="mt-4 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
             >
@@ -70,6 +70,22 @@ class ErrorBoundary extends React.Component<
     }
 
     return this.props.children;
+  }
+}
+
+// Temporary fix - clear corrupted data on load
+if (typeof window !== 'undefined') {
+  try {
+    const persistedData = localStorage.getItem('persist:root');
+    if (persistedData) {
+      const parsed = JSON.parse(persistedData);
+      if (!parsed.auth || typeof parsed.auth === 'string') {
+        localStorage.removeItem('persist:root');
+        console.log('Cleared corrupted persisted data');
+      }
+    }
+  } catch (e) {
+    localStorage.removeItem('persist:root');
   }
 }
 
@@ -91,8 +107,8 @@ export default function RootLayout({
       <body style={{ backgroundColor: "#f9fafb" }} className="antialiased">
         <ErrorBoundary>
           <Provider store={store}>
-            <PersistGate 
-              loading={<PersistLoading />} 
+            <PersistGate
+              loading={<PersistLoading />}
               persistor={persistor}
               onBeforeLift={() => {
                 // Đảm bảo store đã được rehydrate

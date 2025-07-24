@@ -21,10 +21,18 @@ const PopupLoginAdmin = ({ onSuccess, onError }: PopupLoginAdminProps) => {
 
   const dispatch = useDispatch<AppDispatch>();
   
-  // Safer Redux state access với fallback values
+  // Access Redux state with proper error handling
   const authState = useSelector((state: RootState) => {
     try {
-      return state?.auth?.login || { 
+      console.log('Popup - Full auth state:', state?.auth); // Debug log
+      
+      // Đảm bảo structure đúng: state.auth.login
+      if (state?.auth?.login) {
+        return state.auth.login;
+      }
+      
+      // Fallback nếu không có login state
+      return { 
         currentUser: null, 
         isLoading: false, 
         error: null 
@@ -44,7 +52,6 @@ const PopupLoginAdmin = ({ onSuccess, onError }: PopupLoginAdminProps) => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setUser(prev => ({ ...prev, [name]: value }));
-    // Xóa lỗi khi user bắt đầu nhập
     if (error) setError("");
   };
 
@@ -62,18 +69,18 @@ const PopupLoginAdmin = ({ onSuccess, onError }: PopupLoginAdminProps) => {
     setError("");
 
     try {
-      // Kiểm tra dispatch có tồn tại không
+      console.log('Attempting login with:', { email: user.email }); // Debug log
+      
       if (!dispatch) {
         throw new Error("Redux dispatch không khả dụng");
       }
 
-      // Gọi API login với error handling tốt hơn
       const result = await loginRequest(user as INguoiDung, dispatch);
+      console.log('Login result:', result); // Debug log
       
       if (result && result.success) {
-        // Kiểm tra vai trò admin
         if (result.user?.vai_tro === "admin") {
-          // Thành công, gọi callback
+          console.log('Admin login successful'); // Debug log
           onSuccess?.();
         } else {
           const errorMsg = "Bạn không có quyền truy cập vào trang quản trị";
