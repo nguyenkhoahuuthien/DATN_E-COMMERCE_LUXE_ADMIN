@@ -6,35 +6,32 @@ import { RootState } from "@/app/redux/store";
 import PopupLoginAdmin from "./popupLogin";
 
 const AdminAuthGuard = ({ children }: { children: React.ReactNode }) => {
-  const [isAppReady, setIsAppReady] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [showPopup, setShowPopup] = useState(false);
-
+  
   const { currentUser, isLoading: authLoading } = useSelector(
     (state: RootState) => state.auth.login
   );
 
-  // Chờ 100ms cho Redux rehydrate
   useEffect(() => {
+    // Đợi Redux rehydrate xong
     const timer = setTimeout(() => {
-      setIsAppReady(true);
-    }, 100);
+      setIsLoading(false);
+    }, 3000);
 
     return () => clearTimeout(timer);
   }, []);
 
-  // Khi app sẵn sàng, kiểm tra quyền admin
   useEffect(() => {
-    if (!isAppReady || authLoading) return;
-
-    if (!currentUser || currentUser.vai_tro !== "admin") {
-      setShowPopup(true);
-    } else {
-      setShowPopup(false);
+    if (!isLoading && !authLoading) {
+      // Kiểm tra xem user có phải admin không
+      const isAdmin = currentUser && currentUser.vai_tro === "admin";
+      setShowPopup(!isAdmin);
     }
-  }, [currentUser, isAppReady, authLoading]);
+  }, [currentUser, isLoading, authLoading]);
 
-  // Loading khi chưa sẵn sàng
-  if (!isAppReady || authLoading) {
+  // Hiển thị loading khi đang khởi tạo
+  if (isLoading || authLoading) {
     return (
       <div className="fixed inset-0 bg-gray-100 flex items-center justify-center z-50">
         <div className="text-center">
@@ -45,12 +42,12 @@ const AdminAuthGuard = ({ children }: { children: React.ReactNode }) => {
     );
   }
 
-  // Không phải admin hoặc chưa login
+  // Nếu chưa đăng nhập hoặc không phải admin, hiển thị popup
   if (showPopup) {
     return <PopupLoginAdmin onSuccess={() => setShowPopup(false)} />;
   }
 
-  // Là admin → render nội dung
+  // Đã đăng nhập và là admin, hiển thị nội dung
   return <>{children}</>;
 };
 
