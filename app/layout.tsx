@@ -1,5 +1,5 @@
 "use client";
-import type React from "react";
+import React from "react";
 import "./globals.css";
 import { Poppins } from "next/font/google";
 import { store, persistor } from "./redux/store";
@@ -9,6 +9,7 @@ import { ToastContainer, Slide } from "react-toastify";
 import AdminAuthGuard from "@/components/authGuard";
 import "react-toastify/dist/ReactToastify.css";
 import AppWrapper from "./AppWrapper";
+import { Suspense } from "react";
 
 // Initialize the Poppins font
 const poppins = Poppins({
@@ -30,6 +31,48 @@ const PersistLoading = () => (
   </div>
 );
 
+// Error Boundary Component
+class ErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error('Layout Error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="fixed inset-0 bg-red-50 flex items-center justify-center z-50">
+          <div className="text-center p-8">
+            <h2 className="text-xl font-semibold text-red-700 mb-2">
+              Đã xảy ra lỗi
+            </h2>
+            <p className="text-red-600">Vui lòng tải lại trang</p>
+            <button 
+              onClick={() => window.location.reload()}
+              className="mt-4 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+            >
+              Tải lại
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
 export default function RootLayout({
   children,
 }: {
@@ -46,12 +89,25 @@ export default function RootLayout({
         <meta name="description" content="Trang quản trị Luxe Store" />
       </head>
       <body style={{ backgroundColor: "#f9fafb" }} className="antialiased">
-        <Provider store={store}>
-          <PersistGate loading={<PersistLoading />} persistor={persistor}>
-            <AppWrapper>
-              <AdminAuthGuard>
-                {children}
-              </AdminAuthGuard>
+        <ErrorBoundary>
+          <Provider store={store}>
+            <PersistGate 
+              loading={<PersistLoading />} 
+              persistor={persistor}
+              onBeforeLift={() => {
+                // Đảm bảo store đã được rehydrate
+                return new Promise((resolve) => {
+                  setTimeout(resolve, 100);
+                });
+              }}
+            >
+              <Suspense fallback={<PersistLoading />}>
+                <AppWrapper>
+                  <AdminAuthGuard>
+                    {children}
+                  </AdminAuthGuard>
+                </AppWrapper>
+              </Suspense>
               <ToastContainer
                 position="top-right"
                 autoClose={3000}
@@ -66,9 +122,9 @@ export default function RootLayout({
                 toastClassName="relative flex text-sm font-medium text-white p-3 min-h-10 rounded-md justify-between overflow-hidden cursor-pointer"
                 theme="light"
               />
-            </AppWrapper>
-          </PersistGate>
-        </Provider>
+            </PersistGate>
+          </Provider>
+        </ErrorBoundary>
       </body>
     </html>
   );
