@@ -8,7 +8,7 @@ import { loginRequest } from "@/app/redux/apiRequest";
 
 interface PopupLoginAdminProps {
   onSuccess?: () => void;
-  onError?: (errorMsg: string) => void; // Thêm prop onError
+  onError?: (errorMsg: string) => void;
 }
 
 const PopupLoginAdmin = ({ onSuccess, onError }: PopupLoginAdminProps) => {
@@ -20,12 +20,22 @@ const PopupLoginAdmin = ({ onSuccess, onError }: PopupLoginAdminProps) => {
   const [error, setError] = useState("");
 
   const dispatch = useDispatch<AppDispatch>();
+  
+  // Safer Redux state access với fallback values
   const authState = useSelector((state: RootState) => {
     try {
-      return state?.auth?.login || { isLoading: false };
+      return state?.auth?.login || { 
+        currentUser: null, 
+        isLoading: false, 
+        error: null 
+      };
     } catch (err) {
       console.error('Error accessing auth state in popup:', err);
-      return { isLoading: false };
+      return { 
+        currentUser: null, 
+        isLoading: false, 
+        error: null 
+      };
     }
   });
   
@@ -44,7 +54,7 @@ const PopupLoginAdmin = ({ onSuccess, onError }: PopupLoginAdminProps) => {
     if (!user.email || !user.mat_khau) {
       const errorMsg = "Vui lòng nhập đầy đủ email và mật khẩu";
       setError(errorMsg);
-      onError?.(errorMsg); // Gọi callback error nếu có
+      onError?.(errorMsg);
       return;
     }
 
@@ -52,10 +62,15 @@ const PopupLoginAdmin = ({ onSuccess, onError }: PopupLoginAdminProps) => {
     setError("");
 
     try {
-      // Gọi API login
+      // Kiểm tra dispatch có tồn tại không
+      if (!dispatch) {
+        throw new Error("Redux dispatch không khả dụng");
+      }
+
+      // Gọi API login với error handling tốt hơn
       const result = await loginRequest(user as INguoiDung, dispatch);
       
-      if (result.success) {
+      if (result && result.success) {
         // Kiểm tra vai trò admin
         if (result.user?.vai_tro === "admin") {
           // Thành công, gọi callback
@@ -63,17 +78,18 @@ const PopupLoginAdmin = ({ onSuccess, onError }: PopupLoginAdminProps) => {
         } else {
           const errorMsg = "Bạn không có quyền truy cập vào trang quản trị";
           setError(errorMsg);
-          onError?.(errorMsg); // Gọi callback error
+          onError?.(errorMsg);
         }
       } else {
-        const errorMsg = result.message || "Đăng nhập thất bại";
+        const errorMsg = result?.message || "Đăng nhập thất bại";
         setError(errorMsg);
-        onError?.(errorMsg); // Gọi callback error
+        onError?.(errorMsg);
       }
     } catch (err: any) {
-      const errorMsg = err.message || "Có lỗi xảy ra, vui lòng thử lại";
+      console.error('Login error:', err);
+      const errorMsg = err?.message || "Có lỗi xảy ra, vui lòng thử lại";
       setError(errorMsg);
-      onError?.(errorMsg); // Gọi callback error
+      onError?.(errorMsg);
     } finally {
       setIsSubmitting(false);
     }
