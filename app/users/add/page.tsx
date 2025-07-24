@@ -7,10 +7,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { addUser } from "@/lib/userService"
-import useAuthGuard from "@/app/hooks/useAuthGuard"
 
 export default function AddUserPage() {
-  useAuthGuard();
   const router = useRouter();
   const [formData, setFormData] = useState({
     ho_ten: "",

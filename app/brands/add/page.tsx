@@ -8,10 +8,8 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { addBrand } from "@/lib/brandService"
-import useAuthGuard from "@/app/hooks/useAuthGuard"
 
 export default function AddBrandPage() {
-    useAuthGuard();
     const router = useRouter();
     const [isSubmitting, setIsSubmitting] = useState(false);
 

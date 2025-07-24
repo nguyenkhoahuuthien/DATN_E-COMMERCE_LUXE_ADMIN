@@ -6,11 +6,8 @@ import ThaoTacNguoiDung from "@/components/nguoi-dung/thao-tac-nguoi-dung"
 import TabLocNguoiDung from "@/components/nguoi-dung/tab-loc-nguoi-dung"
 import BangNguoiDung from "@/components/nguoi-dung/bang-nguoi-dung"
 import { getUsers } from "@/lib/userService" // Import service
-import useAuthGuard from "@/app/hooks/useAuthGuard"
 
 export default function UsersPage() {
-  useAuthGuard();
-
   const [users, setUsers] = useState([]);
   const [pagination, setPagination] = useState(null);
   const [isLoading, setIsLoading] = useState(true);

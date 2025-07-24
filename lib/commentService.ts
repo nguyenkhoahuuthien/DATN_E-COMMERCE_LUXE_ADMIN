@@ -1,4 +1,4 @@
-import axios from 'axios';
+import apiClient from '@/lib/apiClient';
 
 // --- Định nghĩa các kiểu dữ liệu ---
 export interface Comment {
@@ -8,7 +8,6 @@ export interface Comment {
         _id: string;
         ten_sp: string;
         slug: string;
-
     };
     id_customer: {
         _id: string;
@@ -38,36 +37,6 @@ export interface CommentFilters {
     diem?: string;
 }
 
-// --- Cấu hình Axios Client ---
-// Lưu ý: Phần này nên được đặt trong một file dùng chung (ví dụ: lib/apiClient.ts)
-// để tránh lặp lại code ở mỗi service.
-const apiClient = axios.create({
-    baseURL: process.env.NEXT_PUBLIC_API_URL,
-    headers: { 'Content-Type': 'application/json' },
-});
-
-// Interceptor để tự động đính kèm token vào mỗi request
-apiClient.interceptors.request.use(
-    (config) => {
-        // Lấy state từ localStorage (giả định dùng redux-persist)
-        const persistState = localStorage.getItem('persist:root');
-        if (persistState) {
-            try {
-                const authState = JSON.parse(JSON.parse(persistState).auth);
-                const token = authState.currentUser?.access_token;
-                if (token) {
-                    config.headers['Authorization'] = `Bearer ${token}`;
-                }
-            } catch (e) {
-                console.error("Lỗi khi parse dữ liệu auth từ localStorage", e);
-            }
-        }
-        return config;
-    },
-    (error) => Promise.reject(error)
-);
-
-
 // --- Các hàm giao tiếp với API Bình luận ---
 
 /**
@@ -78,6 +47,7 @@ export const getComments = async (params: CommentFilters = {}) => {
         const response = await apiClient.get('/admin/comments', { params });
         return response.data;
     } catch (error: any) {
+        console.error('Lỗi getComments:', error);
         throw error.response?.data || new Error("Lỗi khi lấy danh sách bình luận");
     }
 };
@@ -90,6 +60,7 @@ export const getCommentById = async (id: string) => {
         const response = await apiClient.get(`/admin/comments/${id}`);
         return response.data;
     } catch (error: any) {
+        console.error('Lỗi getCommentById:', error);
         throw error.response?.data || new Error("Lỗi khi lấy chi tiết bình luận");
     }
 };
@@ -102,6 +73,7 @@ export const updateComment = async (id: string, updateData: Partial<Comment>) =>
         const response = await apiClient.put(`/admin/comments/${id}`, updateData);
         return response.data;
     } catch (error: any) {
+        console.error('Lỗi updateComment:', error);
         throw error.response?.data || new Error("Lỗi khi cập nhật bình luận");
     }
 };
@@ -114,6 +86,7 @@ export const deleteComment = async (id: string) => {
         const response = await apiClient.delete(`/admin/comments/${id}`);
         return response.data;
     } catch (error: any) {
+        console.error('Lỗi deleteComment:', error);
         throw error.response?.data || new Error("Lỗi khi xóa bình luận");
     }
 };

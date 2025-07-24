@@ -4,14 +4,12 @@ import { useState, useEffect, useCallback } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Image from "next/image"
 import { getUserById } from "@/lib/userService"
-import useAuthGuard from "@/app/hooks/useAuthGuard"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import NhanVaiTro from "@/components/ui/nhan-vai-tro"
 import NhanTrangThai from "@/components/ui/nhan-trang-thai"
 
 export default function UserDetailPage() {
-    useAuthGuard();
     const params = useParams();
     const router = useRouter();
     const userId = params.id as string;

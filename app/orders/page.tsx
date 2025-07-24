@@ -5,10 +5,8 @@ import BoCucAdmin from "@/components/layout/bo-cuc-admin"
 import ThaoTacDonHang from "@/components/don-hang/thao-tac-don-hang"
 import BangDonHang from "@/components/don-hang/bang-don-hang"
 import { getOrders } from "@/lib/orderService"
-import useAuthGuard from "@/app/hooks/useAuthGuard"
-export default function OrdersPage() {
-  useAuthGuard();
 
+export default function OrdersPage() {
   const [orders, setOrders] = useState([]);
   const [pagination, setPagination] = useState(null);
   const [isLoading, setIsLoading] = useState(true);

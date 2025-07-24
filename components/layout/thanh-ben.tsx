@@ -4,8 +4,10 @@ import { persistor, RootState } from "@/app/redux/store"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useDispatch, useSelector } from "react-redux"
-import Cookies from "js-cookie";
-import { logoutUser } from "@/app/redux/authSlice"
+import { logoutSuccess } from "@/app/redux/authSlice";
+import { toast } from "react-toastify"
+import { INguoiDung } from "@/interface/INguoiDung"
+
 
 interface ThanhBenProps {
   onClose?: () => void
@@ -18,24 +20,24 @@ export default function ThanhBen({ onClose }: ThanhBenProps) {
     return pathname === path
   }
   // Lấy thông tin người dùng từ redux store
-  const customer: any = useSelector((state: RootState) => state.auth.currentUser);
+  const customer = useSelector((state: RootState) => state.auth.login.currentUser) as INguoiDung | null;
   const dispatch = useDispatch();
 
   const handleLogout = async () => {
-    // 1. Xóa cookie
-    Cookies.remove("user");
+  try {
+    // 1. Xóa currentUser trong Redux
+    dispatch(logoutSuccess());
 
-    // 2. RESET Redux slice
-    dispatch(logoutUser());
-
-    // 3. Xóa redux-persist storage (async)
+    // 2. Xóa redux-persist cache
     await persistor.purge();
 
-    // 4. Chờ một chút (đảm bảo mọi thứ đã sạch) rồi redirect
-    setTimeout(() => {
-      window.location.replace("https://luxe-customer-web-25-local.vercel.app/sign-in?logout=true");
-    }, 100);
-  };
+    // 3. Không cần redirect nữa → popup sẽ tự hiển thị lại qua <AdminAuthGuard />
+    toast.success("Đăng xuất thành công!");
+  } catch (err) {
+    toast.error("Đăng xuất thất bại");
+  }
+};
+
   return (
     <aside className="w-64 bg-white shadow-md flex flex-col h-screen">
       {/* Brand */}

@@ -9,10 +9,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { getCategoryById, updateCategory } from "@/lib/categoryService"
-import useAuthGuard from "@/app/hooks/useAuthGuard"
 
 export default function EditCategoryPage() {
-    useAuthGuard();
     const router = useRouter();
     const params = useParams();
     const categoryId = params.id as string;

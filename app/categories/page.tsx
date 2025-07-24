@@ -5,11 +5,8 @@ import BoCucAdmin from "@/components/layout/bo-cuc-admin"
 import ThaoTacDanhMuc from "@/components/danh-muc/thao-tac-danh-muc"
 import BangDanhMuc from "@/components/danh-muc/bang-danh-muc"
 import { getCategories, deleteCategory } from "@/lib/categoryService"
-import useAuthGuard from "@/app/hooks/useAuthGuard"
 
 export default function CategoriesPage() {
-  useAuthGuard();
-
   const [categories, setCategories] = useState([]);
   const [pagination, setPagination] = useState(null);
   const [isLoading, setIsLoading] = useState(true);

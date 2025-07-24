@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import useAuthGuard from "@/app/hooks/useAuthGuard";
 import { createOrder } from "@/lib/orderService";
 import OrderItemsManager from "@/components/don-hang/OrderItemsManager";
 
@@ -27,7 +26,6 @@ interface OrderItem {
 }
 
 export default function AddOrderPage() {
-  useAuthGuard();
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
 

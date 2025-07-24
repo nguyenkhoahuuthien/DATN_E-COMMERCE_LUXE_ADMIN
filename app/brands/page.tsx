@@ -5,11 +5,8 @@ import BoCucAdmin from "@/components/layout/bo-cuc-admin"
 import ThaoTacThuongHieu from "@/components/thuong-hieu/thao-tac-thuong-hieu"
 import BangThuongHieu from "@/components/thuong-hieu/bang-thuong-hieu"
 import { getBrands, deleteBrand } from "@/lib/brandService"
-import useAuthGuard from "@/app/hooks/useAuthGuard"
 
 export default function BrandsPage() {
-    useAuthGuard();
-
     const [brands, setBrands] = useState([]);
     const [pagination, setPagination] = useState(null);
     const [isLoading, setIsLoading] = useState(true);

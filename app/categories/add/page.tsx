@@ -9,10 +9,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { addCategory } from "@/lib/categoryService"
-import useAuthGuard from "@/app/hooks/useAuthGuard"
 
 export default function AddCategoryPage() {
-  useAuthGuard();
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
 

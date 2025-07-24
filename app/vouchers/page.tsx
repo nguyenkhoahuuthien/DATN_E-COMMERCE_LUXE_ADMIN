@@ -6,11 +6,8 @@ import ThaoTacVoucher from "@/components/voucher/thao-tac-voucher"
 import BangVoucher from "@/components/voucher/bang-voucher"
 import ModalThemVoucher from "@/components/voucher/modal-them-voucher"
 import { getVouchers, addVoucher, deleteVoucher } from "@/lib/voucherService"
-import useAuthGuard from "@/app/hooks/useAuthGuard"
 
 export default function VouchersPage() {
-  useAuthGuard();
-
   const [vouchers, setVouchers] = useState([]);
   const [pagination, setPagination] = useState(null);
   const [isLoading, setIsLoading] = useState(true);

@@ -4,7 +4,6 @@ import ThongKeTongQuan from "@/components/dashboard/thong-ke-tong-quan";
 import DonHangGanDay from "@/components/dashboard/don-hang-gan-day";
 import SanPhamBanChay from "@/components/dashboard/san-pham-ban-chay";
 import ThaoTacNhanh from "@/components/dashboard/thao-tac-nhanh";
-import useAuthGuard from "../hooks/useAuthGuard";
 import { useEffect, useState } from "react";
 import {
   getDashboardSummary,
@@ -13,8 +12,6 @@ import {
 import { getOrders } from "@/lib/orderService";
 
 export default function DashboardPage() {
-  useAuthGuard();
-
   const [summary, setSummary] = useState({
     total_orders: 0,
     total_users: 0,
