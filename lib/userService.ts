@@ -36,7 +36,7 @@ export const getCustomers = async () => {
 };
 
 // Tạo người dùng mới
-export const createUser = async (userData: any) => {
+export const addUser = async (userData: any) => {
     try {
         const response = await apiClient.post('/admin/users', userData);
         return response.data;
