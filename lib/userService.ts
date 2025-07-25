@@ -1,42 +1,116 @@
 import apiClient from '@/lib/apiClient';
 
+// Định nghĩa types
+interface NguoiDung {
+  _id: string;
+  ho_ten: string;
+  email: string;
+  so_dien_thoai: string;
+  vai_tro: string;
+  trang_thai: boolean;
+  avatar?: string;
+}
+
+interface Pagination {
+  currentPage: number;
+  totalPages: number;
+  totalUsers: number;
+  limit: number;
+}
+
+interface ApiResponse {
+  success: boolean;
+  data: NguoiDung[];
+  pagination: Pagination;
+  message?: string;
+}
+
+interface QueryParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  vai_tro?: string;
+  [key: string]: any;
+}
+
 // --- CÁC HÀM API ---
 
-// Lấy danh sách tất cả người dùng
-export const getUsers = async () => {
+// Lấy danh sách tất cả người dùng với query parameters
+export const getUsers = async (params?: QueryParams): Promise<ApiResponse> => {
     try {
-        const response = await apiClient.get('/admin/users');
+        console.log('🔍 getUsers called with params:', params);
+        
+        // Tạo query string từ params
+        const queryString = params ? new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, value]) => value !== '' && value !== null && value !== undefined)
+                .map(([key, value]) => [key, String(value)])
+        ).toString() : '';
+        
+        const url = queryString ? `/admin/users?${queryString}` : '/admin/users';
+        console.log('📡 API URL:', url);
+        
+        const response = await apiClient.get(url);
+        console.log('✅ getUsers response:', response.data);
+        
         return response.data;
     } catch (error: any) {
-        console.error('Lỗi getUsers:', error);
+        console.error('❌ Lỗi getUsers:', error);
+        console.error('Error details:', error.response?.data);
         throw error.response?.data || new Error("Lỗi khi lấy danh sách người dùng");
     }
 };
 
 // Lấy danh sách shippers
-export const getShippers = async () => {
+export const getShippers = async (params?: QueryParams): Promise<ApiResponse> => {
     try {
-        const response = await apiClient.get('/admin/users/shippers');
+        console.log('🔍 getShippers called with params:', params);
+        
+        const queryString = params ? new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, value]) => value !== '' && value !== null && value !== undefined)
+                .map(([key, value]) => [key, String(value)])
+        ).toString() : '';
+        
+        const url = queryString ? `/admin/users/shippers?${queryString}` : '/admin/users/shippers';
+        console.log('📡 API URL:', url);
+        
+        const response = await apiClient.get(url);
+        console.log('✅ getShippers response:', response.data);
+        
         return response.data;
     } catch (error: any) {
-        console.error('Lỗi getShippers:', error);
+        console.error('❌ Lỗi getShippers:', error);
         throw error.response?.data || new Error("Lỗi khi lấy danh sách shippers");
     }
 };
 
 // Lấy danh sách khách hàng
-export const getCustomers = async () => {
+export const getCustomers = async (params?: QueryParams): Promise<ApiResponse> => {
     try {
-        const response = await apiClient.get('/admin/users/customers');
+        console.log('🔍 getCustomers called with params:', params);
+        
+        const queryString = params ? new URLSearchParams(
+            Object.entries(params)
+                .filter(([_, value]) => value !== '' && value !== null && value !== undefined)
+                .map(([key, value]) => [key, String(value)])
+        ).toString() : '';
+        
+        const url = queryString ? `/admin/users/customers?${queryString}` : '/admin/users/customers';
+        console.log('📡 API URL:', url);
+        
+        const response = await apiClient.get(url);
+        console.log('✅ getCustomers response:', response.data);
+        
         return response.data;
     } catch (error: any) {
-        console.error('Lỗi getCustomers:', error);
+        console.error('❌ Lỗi getCustomers:', error);
         throw error.response?.data || new Error("Lỗi khi lấy danh sách khách hàng");
     }
 };
 
 // Tạo người dùng mới
-export const addUser = async (userData: any) => {
+export const addUser = async (userData: Partial<NguoiDung>) => {
     try {
         const response = await apiClient.post('/admin/users', userData);
         return response.data;
@@ -47,7 +121,7 @@ export const addUser = async (userData: any) => {
 };
 
 // Cập nhật thông tin người dùng
-export const updateUser = async (userId: string, userData: any) => {
+export const updateUser = async (userId: string, userData: Partial<NguoiDung>) => {
     try {
         const response = await apiClient.put(`/admin/users/${userId}`, userData);
         return response.data;
@@ -90,9 +164,8 @@ export const toggleUserStatus = async (userId: string) => {
     }
 };
 
-// --- AUTH SERVICE (giữ lại các hàm xác thực) ---
+// --- AUTH SERVICE ---
 export const authService = {
-    // Kiểm tra trạng thái đăng nhập
     checkAuth: async () => {
         try {
             const response = await apiClient.get('/auth/me');
@@ -102,7 +175,6 @@ export const authService = {
         }
     },
 
-    // Refresh token thủ công
     refreshToken: async () => {
         try {
             const response = await apiClient.post('/auth/refresh-token');
@@ -112,13 +184,11 @@ export const authService = {
         }
     },
 
-    // Logout
     logout: async () => {
         try {
             await apiClient.post('/auth/logout');
             return { success: true };
         } catch (error) {
-            // Vẫn logout ở client dù server lỗi
             return { success: true };
         }
     }
