@@ -61,18 +61,21 @@ export const getUsers = async (params?: QueryParams): Promise<ApiResponse> => {
     }
 };
 
-// Lấy danh sách shippers
+// Lấy danh sách shippers - sử dụng endpoint chung với filter
 export const getShippers = async (params?: QueryParams): Promise<ApiResponse> => {
     try {
         console.log('🔍 getShippers called with params:', params);
         
-        const queryString = params ? new URLSearchParams(
-            Object.entries(params)
+        // Thêm filter vai_tro = 'shipper'
+        const shippersParams = { ...params, vai_tro: 'shipper' };
+        
+        const queryString = new URLSearchParams(
+            Object.entries(shippersParams)
                 .filter(([_, value]) => value !== '' && value !== null && value !== undefined)
                 .map(([key, value]) => [key, String(value)])
-        ).toString() : '';
+        ).toString();
         
-        const url = queryString ? `/admin/users/shippers?${queryString}` : '/admin/users/shippers';
+        const url = `/admin/users?${queryString}`;
         console.log('📡 API URL:', url);
         
         const response = await apiClient.get(url);
@@ -85,18 +88,21 @@ export const getShippers = async (params?: QueryParams): Promise<ApiResponse> =>
     }
 };
 
-// Lấy danh sách khách hàng
+// Lấy danh sách khách hàng - sử dụng endpoint chung với filter
 export const getCustomers = async (params?: QueryParams): Promise<ApiResponse> => {
     try {
         console.log('🔍 getCustomers called with params:', params);
         
-        const queryString = params ? new URLSearchParams(
-            Object.entries(params)
+        // Thêm filter vai_tro = 'khach_hang'
+        const customersParams = { ...params, vai_tro: 'khach_hang' };
+        
+        const queryString = new URLSearchParams(
+            Object.entries(customersParams)
                 .filter(([_, value]) => value !== '' && value !== null && value !== undefined)
                 .map(([key, value]) => [key, String(value)])
-        ).toString() : '';
+        ).toString();
         
-        const url = queryString ? `/admin/users/customers?${queryString}` : '/admin/users/customers';
+        const url = `/admin/users?${queryString}`;
         console.log('📡 API URL:', url);
         
         const response = await apiClient.get(url);

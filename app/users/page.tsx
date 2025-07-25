@@ -181,6 +181,7 @@ export default function UsersPage() {
             pagination={pagination}
             onPageChange={handlePageChange}
             onDeleteSuccess={fetchUsers}
+            onStatusChange={fetchUsers} // Thêm callback cho thay đổi status
           />
         </>
       )}
